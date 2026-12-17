@@ -1,0 +1,45 @@
+{
+  "name": "ieum-script",
+  "version": "0.1.0",
+  "description": "이음 스크립트: 한글로도 쓰는 쉬운 스마트 계약 언어 (Solidity 0.8로 변환)",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "ieum": "bin/ieum.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "dist"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build:browser": "esbuild src/index.js --bundle --format=esm --platform=browser --minify --legal-comments=none --banner:js=\"// ieum-script 0.1.0 (MIT) https://github.com/c4ei/ieum-script\" --outfile=dist/ieum-script.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/c4ei/ieum-script.git"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.8.2",
+    "solc": "0.8.28"
+  },
+  "devDependencies": {
+    "@ethereumjs/common": "^4.4.0",
+    "@ethereumjs/tx": "^5.4.0",
+    "@ethereumjs/util": "^9.1.0",
+    "@ethereumjs/vm": "^8.1.1",
+    "esbuild": "^0.28.2",
+    "ethers": "^6.17.0"
+  }
+}
