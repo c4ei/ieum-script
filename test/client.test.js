@@ -78,3 +78,14 @@ test('오류: 되돌림·실패 영수증·RPC 오류를 알기 쉽게', async (
   await assert.rejects(rpcCall('x', 'eth_chainId', [], { fetch: mockRpc({ eth_chainId: new Error('method_not_allowed') }).fetch }), /method_not_allowed/);
   assert.throws(() => new IeumClient({ account: { address: '0x' + '11'.repeat(20) } }), /ieum1/);
 });
+
+test('CLI: 옵션이 첫 자리에 와도 읽는다(ieum address --mnemonic-file 파일)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const file = `${mkdtempSync(`${tmpdir()}/ieum-`)}/m`;
+  writeFileSync(file, PHRASE);
+  const out = execFileSync(process.execPath, [new URL('../bin/ieum.js', import.meta.url).pathname, 'address', '--mnemonic-file', file], { encoding: 'utf8', env: { ...process.env, IEUM_MNEMONIC: '' } });
+  assert.match(out, /ieum1q9mywptqhw8p4mwg2u3sxq22upc6ftrw9nxxwlp0rgzw3e78ve6v55eawy6/);
+  assert.doesNotMatch(out, /test test/, '복구 문구를 출력하지 않음');
+});
