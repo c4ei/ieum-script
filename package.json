@@ -1,6 +1,6 @@
 {
   "name": "ieum-script",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "이음 스크립트: 한글로도 쓰는 쉬운 스마트 계약 언어 + IEUM 체인 양자내성(ieum1) 배포·호출 클라이언트",
   "type": "module",
   "main": "src/index.js",
@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build:browser": "esbuild src/index.js --bundle --format=esm --platform=browser --minify --legal-comments=none --banner:js=\"// ieum-script 0.2.0 (MIT) https://github.com/c4ei/ieum-script\" --outfile=dist/ieum-script.js"
+    "build:browser": "esbuild src/index.js --bundle --format=esm --platform=browser --minify --legal-comments=none --banner:js=\"// ieum-script 0.2.1 (MIT) https://github.com/c4ei/ieum-script\" --outfile=dist/ieum-script.js"
   },
   "engines": {
     "node": ">=20"

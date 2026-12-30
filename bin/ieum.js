@@ -10,7 +10,9 @@ import { Interface, Wallet, formatEther, parseEther } from 'ethers';
 
 const EXAMPLES = { token: 'memecoin.ieum', templates: 'templates.ieum', nft: 'templates.ieum', escrow: 'escrow.ieum', 저금통: '한글저금통.ieum', piggy: '한글저금통.ieum' };
 const [cmd, arg, ...rest] = process.argv.slice(2);
-const flag = n => { const i = rest.indexOf(n); return i >= 0 ? rest[i + 1] : null; };
+// 옵션은 어디에 와도 읽는다(ieum address --mnemonic-file 파일처럼 첫 자리에 와도).
+const argv = process.argv.slice(3);
+const flag = n => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
 const show = (file, errs) => { for (const e of errs) console.error(`${file}:${e.line}:${e.col} ${e.message}`); };
 
 function help() {
@@ -91,7 +93,7 @@ if (cmd === 'new') {
   if (arg && !arg.startsWith('--')) {
     console.log(`${fmt(BigInt(await rpcCall(rpcUrl, 'eth_getBalance', [arg, 'latest'])))} IEUM`);
   } else { const c = client(); console.log(`${fmt(await c.balance())} IEUM (${c.address})`); }
-} else if (cmd === 'deploy' && arg) {
+} else if (cmd === 'deploy' && arg && !arg.startsWith('--')) {
   const art = loadArtifact(arg, flag('--contract'));
   const iface = new Interface(art.abi);
   const inputs = (iface.deploy?.inputs || []).map(i => `${i.name || '_'}:${i.type}`).join(', ');

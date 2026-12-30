@@ -4,7 +4,7 @@ import { parse } from './parser.js';
 import { IeumError } from './errors.js';
 import { BASE, TEMPLATES, TEMPLATE_KO } from './stdlib.js';
 
-export const VERSION = '0.2.0';
+export const VERSION = '0.2.1';
 export const SOLC_SETTINGS = { optimizer: { enabled: true, runs: 200 }, evmVersion: 'cancun' };
 
 const T = k => ({ k });
