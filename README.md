@@ -59,6 +59,38 @@ const r = compile(source, { solc });   // { ok, errors:[{line,col,message}], sol
 
 브라우저용 한 파일 묶음은 `dist/ieum-script.js`(ESM)입니다. `toSolidity`는 solc 없이 돌아가고, 바이트코드는 solc-js(0.8.28)로 만듭니다.
 
+## IEUM 체인에 배포하기 (0.2.0)
+
+IEUM 체인은 체인 v12부터 **계약 배포·호출을 ieum1(양자내성, ML-DSA-44) 서명으로만** 받아요. 메타마스크·Hardhat 기본 계정(0x 서명)으로는 보낼 수 없어서, `ieum` 명령과 `ieum-script/client`가 서명을 맡아요. 같은 복구 문구면 [웹 지갑](https://iem.aah.name/wallet)과 같은 주소가 나와요.
+
+```bash
+npx ieum account new                         # 새 ieum1 계정(복구 문구)
+export IEUM_MNEMONIC="복구 문구 12단어"        # 또는 --mnemonic-file 파일
+npx ieum address                             # ieum1 주소 · 계약에서 보이는 주소(msg.sender)
+npx ieum balance
+npx ieum deploy examples/memecoin.ieum --args '["1000000"]'
+npx ieum deploy artifacts/contracts/Counter.sol/Counter.json   # Hardhat·Foundry 산출물도 그대로
+```
+
+코드에서 쓰기:
+
+```js
+import { IeumClient } from 'ieum-script/client';
+import { Interface } from 'ethers';
+
+const client = IeumClient.fromMnemonic(process.env.IEUM_MNEMONIC);   // 기본 RPC https://irpc.aah.name
+const { address } = await client.deploy({ data: bytecode });           // 배포 → 계약 주소
+const iface = new Interface(abi);
+await client.send({ to: address, data: iface.encodeFunctionData('increment') });   // 상태 변경
+const out = await client.call({ to: address, data: iface.encodeFunctionData('count') });  // 읽기
+await client.transfer('ieum1…', 10n ** 15n);                           // 0.001 IEUM 보내기
+```
+
+- 가스는 계약 별칭 주소로 추정하고, 양자내성 서명·calldata 바이트 요금만큼 더 잡아요(웹 지갑과 같은 계산).
+- 계약 안의 `msg.sender`는 ieum1 주소의 별칭(0x)이에요.
+- 읽기(`eth_call`, 잔액, 로그)는 표준 RPC라 ethers·viem으로 그대로 됩니다. Hardhat 예제: [examples/hardhat](examples/hardhat).
+- 복구 문구는 화면·로그·저장소에 남기지 마세요. `ieum` 명령은 `account new` 말고는 문구를 출력하지 않아요.
+
 ## 문법
 
 | 영어 | 한글 | 뜻 | 바뀌는 Solidity |
